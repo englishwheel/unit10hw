@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 10 Destination B2 — автопроверка</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+    --accent:#2563eb; --ok:#16a34a; --err:#dc2626; --warn:#d97706;
+    --border:#d1d5db;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff;
+    padding:28px 16px; text-align:center;}
+  header h1{margin:0 0 6px; font-size:1.5rem}
+  header p{margin:0; opacity:.9; font-size:.95rem}
+  main{max-width:980px; margin:0 auto; padding:18px 14px 80px}
+  .toolbar{position:sticky; top:0; z-index:10; display:flex; gap:10px; flex-wrap:wrap;
+    justify-content:center; padding:12px; background:rgba(245,247,251,.92);
+    backdrop-filter:blur(6px); border-bottom:1px solid var(--border);}
+  button{font:inherit; cursor:pointer; border:none; border-radius:10px;
+    padding:10px 16px; font-weight:600; transition:.15s;}
+  #checkAll{background:var(--accent); color:#fff}
+  #checkAll:hover{filter:brightness(1.08)}
+  #resetAll{background:#e5e7eb; color:#111827}
+  #resetAll:hover{background:#d1d5db}
+  .score{font-weight:700; align-self:center; color:var(--muted)}
+  section.card{background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:18px 18px 10px; margin:18px 0; box-shadow:0 2px 8px rgba(0,0,0,.04);}
+  section.card > h2{margin:0 0 4px; font-size:1.15rem; color:#1e3a8a;}
+  .hint{color:var(--muted); font-size:.88rem; margin:0 0 14px}
+  .item{padding:10px 12px; margin:10px 0; border-radius:10px;
+    border:1px solid transparent; background:#f9fafb;}
+  .item.ok{background:#f0fdf4; border-color:#bbf7d0}
+  .item.bad{background:#fef2f2; border-color:#fecaca}
+  .sentence{font-size:.98rem}
+  .sentence .num{color:var(--muted); font-weight:700; margin-right:4px}
+  .row{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
+  input[type="text"]{font:inherit; padding:6px 8px; border:1px solid var(--border);
+    border-radius:8px; min-width:120px; background:#fff;}
+  input[type="text"]:focus{outline:2px solid #bfdbfe; border-color:var(--accent)}
+  input.ok{border-color:var(--ok); background:#f0fdf4}
+  input.bad{border-color:var(--err); background:#fef2f2}
+  .feedback{display:block; font-size:.85rem; margin-top:6px; min-height:1.1em;}
+  .feedback.err{color:var(--err)}
+  .feedback.hint{color:var(--warn)}
+  .feedback.ok{color:var(--ok)}
+  .feedback.reveal{color:#7c3aed; font-weight:600}
+  .sub{color:var(--muted); font-size:.85rem; margin-top:2px}
+  .star{color:var(--muted); font-size:.85rem;}
+  footer{text-align:center; color:var(--muted); font-size:.82rem; padding:20px}
+  /* Итоговый блок */
+  #summary{
+    display:none; margin:18px 0; padding:16px 18px; border-radius:14px;
+    border:2px solid var(--accent); background:#eef2ff; color:#1e3a8a;
+  }
+  #summary.show{display:block}
+  #summary h3{margin:0 0 10px; font-size:1.1rem}
+  #summary ul{margin:0; padding-left:20px}
+  #summary li{margin:4px 0}
+  #summary .big{font-size:1.15rem; font-weight:700}
+  #summary .good{color:var(--ok)}
+  #summary .bad{color:var(--err)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Unit 10 Destination B2 — автопроверка</h1>
+  <p>Задания 3–9. Правильный ответ раскрывается только на 3-й ошибке в одном поле.</p>
+</header>
+
+<div class="toolbar">
+  <button id="checkAll">Проверить всё</button>
+  <button id="resetAll">Сбросить всё</button>
+  <span class="score" id="score">Верно: 0 / 0</span>
+</div>
+
+<main id="app"></main>
+
+<!-- Итог после "Проверить всё" -->
+<div id="summary" style="max-width:980px;margin:0 auto 40px;"></div>
+
+<footer>Проверяются только заполненные поля. Ошибки считаются по каждому полю отдельно: 1-я и 2-я — без раскрытия ответа; 3-я — показывается правильный ответ.</footer>
+
+<script>
+const DATA = [
+  {
+    title: "Задание 3. Insert the missing preposition or the phrasal verb in the necessary form",
+    hint: "Впишите пропущенный предлог или фразовый глагол в нужной форме. Регистр не важен. Принимается несколько допустимых вариантов.",
+    items: [
+      {id:"3-1", before:"When I", after:"up, I want to travel the world and follow my dreams.", answers:["grow","grow up"], sub:"… up (вырасту)"},
+      {id:"3-2", before:"It is not easy for a single mother to", after:"up a child.", answers:["bring"], sub:"… up a child (воспитывать)"},
+      {id:"3-3", before:"I was", after:"aback by the results of the centralised test.", answers:["taken","took"], sub:"be … aback (застать врасплох)"},
+      {id:"3-4", before:"Finally, Robert settled", after:", got married, and had kids.", answers:["down"], sub:"settle … (поселиться/остепениться)"},
+      {id:"3-5", before:"At the age of 90, he passed", after:"peacefully, surrounded by his family.", answers:["away","on"], sub:"pass … (умереть)"},
+      {id:"3-6", before:"Our image-conscious society tends to", after:"down on people who are overweight.", answers:["look"], sub:"… down on (смотреть свысока)"},
+      {id:"3-7", before:"Ivan was so handsome that Stella found it impossible not to", after:"for him immediately.", answers:["fall"], sub:"… for sb (влюбиться)"},
+      {id:"3-8", before:"My elder brother has always been a model for me, so I look", after:"to him in every aspect.", answers:["up"], sub:"look … to (равняться на)"},
+      {id:"3-9", before:"Remember, kindness goes a long way, so never put", after:"others for their mistakes.", answers:["down"], sub:"put … (унижать/принижать)"},
+      {id:"3-10", before:"I get", after:"very well with my neighbours and I always stop for a few minutes to", answers:["on"], sub:"первое поле: get … with (ладить)", secondBefore:"and I always stop for a few minutes to", secondAfter:"after them.", secondAnswers:["look"], secondSub:"второе поле: … after (присматривать)"},
+      {id:"3-11", before:"Denis left home after falling", after:"with his parents. ~ Has he", answers:["out"], sub:"первое поле: fall … with (поссориться)", secondBefore:"~ Has he", secondAfter:"up with them yet?", secondAnswers:["made","make"], secondSub:"второе поле: … up with (помириться)"},
+      {id:"3-12", before:"She always", after:"up for her younger brother when someone picks", answers:["stands","stood"], sub:"первое поле: stand … for (заступаться)", secondBefore:"when someone picks", secondAfter:"him at school.", secondAnswers:["on"], secondSub:"второе поле: pick … on (задирать)"}
+    ]
+  },
+  {
+    title: "Задание 4. Translate into English using the correct form of the phrasal verbs from Unit 10",
+    hint: "Переведите подсказку в скобках, используя фразовый глагол в нужной форме.",
+    items: [
+      {id:"4-1", before:"Betsy is an easy-going person who", after:"well with almost everyone.", answers:["gets on","get on","gets along","get along"], sub:"(ладит) — get … with"},
+      {id:"4-2", before:"Many students", after:"to their teachers as mentors and sources of inspiration.", answers:["look up","look"], sub:"(уважают) — look … to"},
+      {id:"4-3", before:"Okay, class,", after:"and open your books.", answers:["settle down","calm down","quiet down"], sub:"(успокойтесь)"},
+      {id:"4-4", before:"It’s amazing to see how fast kids", after:".", answers:["grow up","grow"], sub:"(растут)"},
+      {id:"4-5", before:"I was", after:"by her question.", answers:["taken aback","took aback"], sub:"(застать врасплох)"},
+      {id:"4-6", before:"Jenny was", after:"to always be polite and respectful to others.", answers:["brought up","raised"], sub:"(воспитана) — bring up"},
+      {id:"4-7", before:"I", after:"the dog instantly after meeting him at the shelter.", answers:["fell for","fell in love with"], sub:"(влюбился в)"},
+      {id:"4-8", before:"My parents hope to", after:"in a quiet countryside town when they retire.", answers:["settle down","settle"], sub:"(поселиться)"},
+      {id:"4-9", before:"Let’s not", after:"each other and work together as a team.", answers:["pick on","pick at"], sub:"(придираться к)"},
+      {id:"4-10", before:"I didn’t want to", after:"another scam, so I was cautious with online offers.", answers:["fall for"], sub:"(попасться на)"},
+      {id:"4-11", before:"Don’t", after:"on people who are still learning; we all start somewhere.", answers:["look down"], sub:"(смотри свысока)"},
+      {id:"4-12", before:"Why have you two", after:"? You should shake hands and", answers:["fallen out"], sub:"первое поле: (поссорились) — fall out", secondBefore:"You should shake hands and", secondAfter:".", secondAnswers:["make up","make it up"], secondSub:"второе поле: (помириться) — make up"}
+    ]
+  },
+  {
+    title: "Задание 5. Fill in the missing prepositions where it is necessary",
+    hint: "Впишите предлог. Если предлог не нужен — оставьте поле пустым (но тогда оно не проверяется).",
+    items: [
+      {id:"5-1", before:"In Telegram, the administrator can ban and unban users", after:"the group.", answers:["in","from"], sub:"… the group"},
+      {id:"5-2", before:"Who’s taking care", after:"your dog while you’re away?", answers:["of"], sub:"take care …"},
+      {id:"5-3", before:"I rely", after:"my alarm clock to wake me up every morning.", answers:["on"], sub:"rely …"},
+      {id:"5-4", before:"It’s easy to make friends", after:"like-minded people.", answers:["with"], sub:"make friends …"},
+      {id:"5-5", before:"I’ve never seen you", after:"such a good mood before.", answers:["in"], sub:"… such a good mood"},
+      {id:"5-6", before:"If you object", after:"something, you express your dislike or disapproval of it.", answers:["to"], sub:"object …"},
+      {id:"5-7", before:"My parents do not approve", after:"my career choice.", answers:["of"], sub:"approve …"},
+      {id:"5-8", before:"He is the sort of person who only cares", after:"money.", answers:["about"], sub:"care …"},
+      {id:"5-9", before:"Belarus’s economy is dependent", after:"agriculture.", answers:["on"], sub:"dependent …"},
+      {id:"5-10", before:"We took pity", after:"the stray kitten and adopted it.", answers:["on"], sub:"take pity …"},
+      {id:"5-11", before:"If you have time, could you do", after:"me a favor and walk my dog this evening?", answers:["—",""], sub:"do … me a favour (нужен ли предлог?) — если не нужен, оставьте пусто"},
+      {id:"5-12", before:"To convince others", after:"your worth, you first must convince yourself.", answers:["of"], sub:"convince …"},
+      {id:"5-13", before:"When you create an Instagram account, you have to agree", after:"their terms and conditions.", answers:["to"], sub:"agree …"},
+      {id:"5-14", before:"Caring", after:"the environment is something that should be inherent in us.", answers:["for","about"], sub:"care …"},
+      {id:"5-15", before:"By the age of 16, she was completely independent", after:"her parents.", answers:["of"], sub:"independent …"},
+      {id:"5-16", before:"She felt pity", after:"all the children living in such terrible conditions.", answers:["for"], sub:"pity …"},
+      {id:"5-17", before:"I absolutely agree", after:"you", answers:["with"], sub:"первое поле: agree … you", secondBefore:"you", secondAfter:"this issue.", secondAnswers:["on","about"], secondSub:"второе поле: … this issue"},
+      {id:"5-18", before:"Mary often has an argument", after:"her teenage son", answers:["with"], sub:"первое поле: argument … sb", secondBefore:"her teenage son", secondAfter:"curfew.", secondAnswers:["about","over"], secondSub:"второе поле: … curfew"},
+      {id:"5-19", before:"Many people are", after:"favour", answers:["in"], sub:"первое поле: … favour", secondBefore:"favour", secondAfter:"reducing plastic waste to protect the environment.", secondAnswers:["of"], secondSub:"второе поле: in favour …"},
+      {id:"5-20", before:"The color-changing leaves and the cool crisp air make it easy to fall", after:"love", answers:["in"], sub:"первое поле: fall … love", secondBefore:"love", secondAfter:"autumn.", secondAnswers:["with"], secondSub:"второе поле: in love …"}
+    ]
+  },
+  {
+    title: "Задание 6. Translate into English using the collocations and word patterns from Unit 10",
+    hint: "Переведите подсказку в скобках. Регистр не важен; принимаются разумные синонимы.",
+    items: [
+      {id:"6-1", before:"My younger sister finds it hard to", after:"other children.", answers:["make friends with","make friends"], sub:"(подружиться с)"},
+      {id:"6-2", before:"If you need help, don’t hesitate to", after:"it.", answers:["ask for","ask"], sub:"(попросить)"},
+      {id:"6-3", before:"I", after:"love with her the first time I saw her.", answers:["fell in"], sub:"(влюбился в)"},
+      {id:"6-4", before:"Don’t", after:"luck; put in the effort to achieve your goals.", answers:["rely on","count on","depend on"], sub:"(полагайся на)"},
+      {id:"6-5", before:"I’ll never forgive him for", after:"his promise to me.", answers:["breaking","break"], sub:"(нарушил) — break a promise"},
+      {id:"6-6", before:"How to", after:"myself to get up when I wake up?", answers:["make","force","get"], sub:"(заставить)"},
+      {id:"6-7", before:"I was", after:"for joking.", answers:["not in the mood","in no mood"], sub:"(не в настроении)"},
+      {id:"6-8", before:"", after:"to be someone’s friend when you’re not.", answers:["don't pretend","do not pretend"], sub:"(Не притворяйся)"},
+      {id:"6-9", before:"It’s important to know when and how to", after:"a decision that affects you.", answers:["object to","object against","oppose"], sub:"(возразить против)"},
+      {id:"6-10", before:"I don’t need the", after:"of other people for my actions.", answers:["approval","approvement"], sub:"(одобрение)"},
+      {id:"6-11", before:"Prepare your points carefully, if you don’t want to", after:".", answers:["lose the argument","lose an argument","lose"], sub:"(проиграть спор)"},
+      {id:"6-12", before:"Seeing the tired look on my face, my boss decided to", after:"on me and gave me a day off.", answers:["take pity","have pity"], sub:"(пожалеть)"},
+      {id:"6-13", before:"Can you", after:"your parents to", answers:["convince","persuade"], sub:"первое поле: (убедить)", secondBefore:"your parents to", secondAfter:"you stay out later tonight?", secondAnswers:["let","allow","permit"], secondSub:"второе поле: (разрешить)"},
+      {id:"6-14", before:"Some schools", after:"smartphones but", answers:["ban","prohibit","forbid"], sub:"первое поле: (запрещают)", secondBefore:"smartphones but", secondAfter:"standard mobiles that can only be used for calls and texts.", secondAnswers:["allow","permit"], secondSub:"второе поле: (разрешают)"},
+      {id:"6-15", before:"Could you", after:"and take", answers:["do me a favor","do me a favour"], sub:"первое поле: (оказать мне услугу)", secondBefore:"and take", secondAfter:"our cat for two days?", secondAnswers:["care of","a look at","care"], secondSub:"второе поле: (присмотреть за)"}
+    ]
+  },
+  {
+    title: "Задание 7. Fill in the gaps with one word which can be used in both sentences",
+    hint: "В каждое из двух полей введите одно и то же слово, подходящее к обоим предложениям.",
+    items: [
+      {id:"7-1", before:"After a few years of dating, they decided to start a", after:"together.", answers:["family"], sub:"start a …", secondBefore:"Celebrating birthdays becomes a grand affair with our extended", secondAfter:"joining in.", secondAnswers:["family"], secondSub:"extended …"},
+      {id:"7-2", before:"Would you", after:"for a cup of tea? ~ No, I’m fine, thanks.", answers:["care"], sub:"… for a cup of tea", secondBefore:"I sometimes don’t", secondAfter:"about others because I can’t solve their problems.", secondAnswers:["care"], secondSub:"don't … about"},
+      {id:"7-3", before:"It’s a", after:"we couldn't meet up last weekend; I had a great time planned.", answers:["pity","shame"], sub:"It's a …", secondBefore:"We felt", secondAfter:"for an elderly couple waiting in the rain for a bus and gave them a lift.", secondAnswers:["pity","sorry"], secondSub:"felt … for"},
+      {id:"7-4", before:"Sometimes, all it takes to", after:"friends is a simple smile and a hello.", answers:["make"], sub:"… friends", secondBefore:"Never", secondAfter:"a promise which you can’t keep.", secondAnswers:["make","break"], secondSub:"… a promise"},
+      {id:"7-5", before:"Why are you in such a bad", after:"this morning?", answers:["mood"], sub:"bad …", secondBefore:"Oh, just stop it, I’m really not in the", secondAfter:"for your jokes.", secondAnswers:["mood"], secondSub:"in the … for"},
+      {id:"7-6", before:"He", after:"pity on his overworked colleague and offered to help with the project.", answers:["took","had"], sub:"… pity on", secondBefore:"My mum had the flu last week and I", secondAfter:"care of her.", secondAnswers:["took"], secondSub:"… care of"},
+      {id:"7-7", before:"Could you do me a", after:"– would you feed my cat this weekend?", answers:["favor","favour"], sub:"do me a …", secondBefore:"I’m definitely in", secondAfter:"of trying that new café downtown.", secondAnswers:["favour","favor"], secondSub:"in … of"}
+    ]
+  },
+  {
+    title: "Задание 8. Word formation",
+    hint: "Измените форму слова в скобках. Регистр не важен.",
+    items: [
+      {id:"8-1", before:"Do you think social media make your", after:"stronger and easier to maintain? [FRIEND]", answers:["friendship","friendships"], sub:""},
+      {id:"8-2", before:"Be", after:"to look both ways when you cross the road. [CARE]", answers:["careful"], sub:""},
+      {id:"8-3", before:"Sarah felt", after:"before her job interview, tapping her foot anxiously in the waiting room. [NERVE]", answers:["nervous"], sub:""},
+      {id:"8-4", before:"It is", after:"to interrupt when someone is talking. [POLITE]", answers:["impolite","rude","discourteous"], sub:""},
+      {id:"8-5", before:"I can’t believe we are having an", after:"about who does the shopping. [ARGUE]", answers:["argument"], sub:""},
+      {id:"8-6", before:"I think that the test was", after:"easy. [RELATE]", answers:["relatively"], sub:""},
+      {id:"8-7", before:"", after:"is when what you think, what you say, and what you do are in harmony. [HAPPY]", answers:["happiness"], sub:""},
+      {id:"8-8", before:"Some people drive", after:", endangering themselves and others on the road. [CARE]", answers:["carelessly"], sub:""},
+      {id:"8-9", before:"Jane’s busy work schedule left her", after:"to spend quality time with her family. [ABLE]", answers:["unable"], sub:""},
+      {id:"8-10", before:"The", after:"atmosphere at the local coffee shop makes it a popular gathering spot. [FRIEND]", answers:["friendly"], sub:""},
+      {id:"8-11", before:"Lack of trust is very destructive in a", after:". [RELATE]", answers:["relationship"], sub:""},
+      {id:"8-12", before:"‘I’ve made a big mistake,’ she said", after:". [HAPPY]", answers:["unhappily","sadly"], sub:""},
+      {id:"8-13", before:"Teachers appreciate", after:"students who listen and participate in class. [OBEY]", answers:["obedient"], sub:""},
+      {id:"8-14", before:"It was a bit", after:"of you to mention her weight. [KIND]", answers:["unkind"], sub:""},
+      {id:"8-15", before:"A little", after:"is completely normal as a new chapter in your life begins. [NERVE]", answers:["nervousness"], sub:""},
+      {id:"8-16", before:"", after:"couples do not have the same rights as married couples. [MARRY]", answers:["unmarried"], sub:""},
+      {id:"8-17", before:"Passengers are reminded to take all their", after:"belongings with them when they leave the plane. [PERSON]", answers:["personal"], sub:""},
+      {id:"8-18", before:"Success in studying depends on a", after:"to learn. [WILL]", answers:["willingness"], sub:""},
+      {id:"8-19", before:"Max asked his parents for forgiveness and promised not to", after:"them ever. [OBEY]", answers:["disobey"], sub:""},
+      {id:"8-20", before:"The", after:"to quickly switch between tasks is especially important in today’s busy multitasking world. [ABLE]", answers:["ability"], sub:""}
+    ]
+  },
+  {
+    title: "Задание 9. Word formation",
+    hint: "Измените форму слова в скобках. Регистр не важен.",
+    items: [
+      {id:"9-1", before:"A smile is a universal sign of", after:"and sincerity. [FRIEND]", answers:["friendliness"], sub:""},
+      {id:"9-2", before:"The newlyweds walked down the aisle hand in hand, smiling", after:"at their loved ones. [HAPPY]", answers:["happily"], sub:""},
+      {id:"9-3", before:"An", after:"to speak the local language can lead to social isolation if you live in a foreign country. [ABLE]", answers:["inability"], sub:""},
+      {id:"9-4", before:"", after:"is a lifelong commitment between two people who love each other. [MARRY]", answers:["marriage"], sub:""},
+      {id:"9-5", before:"What’s the best way to deal with a", after:"child? [OBEY]", answers:["disobedient"], sub:""},
+      {id:"9-6", before:"", after:"and respect are timeless values that transcend societal trends. [POLITE]", answers:["politeness"], sub:""},
+      {id:"9-7", before:"It’s essential to fact-check information", after:"before publishing it on social media. [CARE]", answers:["carefully"], sub:""},
+      {id:"9-8", before:"Picnics are welcome in the Park, but we", after:"ask that visitors use the bins provided.", answers:["politely","kindly"], sub:"(слово не в скобках — впишите подходящее наречие вежливости)"},
+      {id:"9-9", before:"Daniel’s outgoing", after:"makes it easy for him to make new friends. [PERSON]", answers:["personality"], sub:""},
+      {id:"9-10", before:"When they reached the entrance, he", after:"held the door open for his companion. [POLITE]", answers:["politely"], sub:""},
+      {id:"9-11", before:"An Olympic silver medal is a remarkable", after:"for any sportsman. [ACHIEVE]", answers:["achievement"], sub:""},
+      {id:"9-12", before:"She was", after:"with her personal belongings, often misplacing her keys and phone. [CARE]", answers:["careless"], sub:""},
+      {id:"9-13", before:"", after:"is a silent killer that can threaten or destroy even the strongest relationships. [JEALOUS]", answers:["jealousy"], sub:""},
+      {id:"9-14", before:"An", after:"friend is one that pretends to be your friend but is actually an enemy in disguise. [FRIEND]", answers:["unfriendly","false"], sub:""},
+      {id:"9-15", before:"Small acts of", after:", like holding the door for someone, can brighten a person’s day. [KIND]", answers:["kindness"], sub:""},
+      {id:"9-16", before:"He looked", after:"over his shoulder to make sure that no one else was listening. [NERVE]", answers:["nervously"], sub:""},
+      {id:"9-17", before:"Hospitals always seem such", after:"places – rows of identical beds in dull grey rooms. [PERSONAL]", answers:["impersonal"], sub:""},
+      {id:"9-18", before:"Many students attend extra classes", after:", feeling pressured by their parents. [WILLING]", answers:["unwillingly"], sub:""},
+      {id:"9-19", before:"Spending time together with your", after:"can be key to maintaining positive", answers:["relatives","relations"], sub:"первое поле: [RELATE]", secondBefore:"can be key to maintaining positive", secondAfter:". [RELATE]", secondAnswers:["relationships","relations"], secondSub:"второе поле: [RELATE]"},
+      {id:"9-20", before:"AI technology solutions", after:"people with", answers:["help","enable","allow"], sub:"первое поле: [ABLE]", secondBefore:"people with", secondAfter:"to be comfortable in their own homes.", secondAnswers:["disabilities","ability"], secondSub:"второе поле: [ABILITY]"}
+    ]
+  }
+];
+
+/* ===== ЛОГИКА ===== */
+const state = {};
+const inputs = [];
+
+function norm(s){
+  return String(s).trim().toLowerCase().replace(/\s+/g," ").replace(/[’‘`]/g,"'").replace(/[.!?,;:]+$/,"");
+}
+
+function isCorrectAnswer(user, answers){
+  const u = norm(user);
+  if(answers.includes("") || answers.includes("—")){
+    if(u === "" || u === "—" || u === "-") return true;
+  }
+  return answers.map(norm).includes(u);
+}
+
+function makeId(item, field){ return item.id + (field ? "-" + field : ""); }
+
+function buildField(parent, item, field){
+  const id = makeId(item, field);
+  const before = field === "second" ? item.secondBefore : item.before;
+  const after  = field === "second" ? item.secondAfter  : item.after;
+  const sub    = field === "second" ? item.secondSub    : item.sub;
+
+  const row = document.createElement("div");
+  row.className = "row";
+
+  const span1 = document.createElement("span");
+  span1.className = "sentence";
+  span1.textContent = (before || "") + " ";
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  input.dataset.id = id;
+  input.placeholder = "…";
+
+  const span2 = document.createElement("span");
+  span2.className = "sentence";
+  span2.textContent = " " + (after || "");
+
+  row.appendChild(span1);
+  row.appendChild(input);
+  row.appendChild(span2);
+
+  const fb = document.createElement("span");
+  fb.className = "feedback";
+  fb.dataset.for = id;
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "item";
+  wrapper.dataset.id = id;
+  wrapper.appendChild(row);
+  if(sub){
+    const subEl = document.createElement("div");
+    subEl.className = "sub";
+    subEl.textContent = "Подсказка: " + sub;
+    wrapper.appendChild(subEl);
+  }
+  wrapper.appendChild(fb);
+  parent.appendChild(wrapper);
+
+  const answers = field === "second" ? item.secondAnswers : item.answers;
+  const rec = {el: input, key: id, answers, item, field, wrapper, fb};
+  inputs.push(rec);
+
+  input.addEventListener("input", () => {
+    input.classList.remove("ok","bad");
+    wrapper.classList.remove("ok","bad");
+    fb.textContent = "";
+    fb.className = "feedback";
+    hideSummary();
+  });
+
+  input.addEventListener("keydown", e => {
+    if(e.key === "Enter"){
+      checkOne(rec, true);
+      updateScore();
+    }
+  });
+}
+
+/* Проверяет одно поле. Пустое поле (после trim) не проверяется. */
+function checkOne(rec, showOnSuccess){
+  const raw = rec.el.value.trim();
+  if(raw === "") return false;           // пустое поле — пропускаем
+
+  const st = state[rec.key] || (state[rec.key] = {attempts:0, correct:false});
+  if(st.correct) return true;
+
+  const ok = isCorrectAnswer(rec.el.value, rec.answers);
+  if(ok){
+    st.correct = true;
+    rec.el.classList.add("ok");
+    rec.el.classList.remove("bad");
+    rec.wrapper.classList.add("ok");
+    rec.wrapper.classList.remove("bad");
+    rec.fb.textContent = showOnSuccess ? "Верно!" : "";
+    rec.fb.className = "feedback ok";
+    return true;
+  } else {
+    st.attempts++;
+    rec.el.classList.add("bad");
+    rec.el.classList.remove("ok");
+    rec.wrapper.classList.add("bad");
+    rec.wrapper.classList.remove("ok");
+    if(st.attempts >= 3){
+      const ans = rec.answers.filter(a => a !== "" && a !== "—");
+      if(ans.length === 0){
+        rec.fb.textContent = "Правильный ответ: (предлог не нужен — оставьте поле пустым)";
+      } else {
+        rec.fb.textContent = "Правильный ответ: " + ans[0];
+      }
+      rec.fb.className = "feedback reveal";
+      st.correct = true;
+    } else {
+      rec.fb.textContent = "Неверно. Попробуйте ещё раз (попытка " + st.attempts + " из 3).";
+      rec.fb.className = "feedback err";
+    }
+    return false;
+  }
+}
+
+/* Сводка: всего полей, заполнено, верно из заполненных, ошибок */
+function getStats(){
+  let total = inputs.length;
+  let filled = 0, correct = 0, wrong = 0;
+  inputs.forEach(rec => {
+    if(rec.el.value.trim() !== ""){
+      filled++;
+      if(state[rec.key] && state[rec.key].correct) correct++;
+      else wrong++;
+    }
+  });
+  return {total, filled, correct, wrong, empty: total - filled};
+}
+
+function checkAll(){
+  inputs.forEach(rec => checkOne(rec, false));
+  updateScore();
+  showSummary();
+}
+
+function updateScore(){
+  const s = getStats();
+  document.getElementById("score").textContent =
+    "Верно: " + s.correct + " / " + s.filled + " (заполнено)";
+}
+
+function showSummary(){
+  const s = getStats();
+  const box = document.getElementById("summary");
+  box.innerHTML = `
+    <h3>Итог проверки</h3>
+    <ul>
+      <li>Всего полей в работе: <b>${s.total}</b></li>
+      <li>Заполнено: <b>${s.filled}</b> (пустых: ${s.empty})</li>
+      <li>Из заполненных верно: <span class="big good">${s.correct}</span> из <b>${s.filled}</b></li>
+      <li>Из заполненных неверно: <span class="big bad">${s.wrong}</span></li>
+    </ul>
+    <p style="margin:10px 0 0;font-size:.9rem;color:#3730a3">
+      «Неверно» включает поля, где ответ был раскрыт на 3-й попытке.
+    </p>
+  `;
+  box.classList.add("show");
+  box.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function hideSummary(){
+  const box = document.getElementById("summary");
+  box.classList.remove("show");
+  box.innerHTML = "";
+}
+
+function resetAll(){
+  inputs.forEach(rec => {
+    rec.el.value = "";
+    rec.el.classList.remove("ok","bad");
+    rec.wrapper.classList.remove("ok","bad");
+    rec.fb.textContent = "";
+    rec.fb.className = "feedback";
+    delete state[rec.key];
+  });
+  updateScore();
+  hideSummary();
+}
+
+/* ===== РЕНДЕР ===== */
+function render(){
+  const app = document.getElementById("app");
+  DATA.forEach(block => {
+    const sec = document.createElement("section");
+    sec.className = "card";
+    const h2 = document.createElement("h2");
+    h2.textContent = block.title;
+    sec.appendChild(h2);
+    if(block.hint){
+      const p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = block.hint;
+      sec.appendChild(p);
+    }
+    block.items.forEach((item, ii) => {
+      const itemDiv = document.createElement("div");
+      itemDiv.className = "item";
+      itemDiv.style.background = "#f9fafb";
+      itemDiv.style.border = "1px solid transparent";
+
+      const num = document.createElement("div");
+      num.className = "sentence";
+      num.innerHTML = '<span class="num">' + (ii+1) + '.</span>';
+      itemDiv.appendChild(num);
+
+      buildField(itemDiv, item, "");
+      if(item.secondAnswers){
+        const sep = document.createElement("div");
+        sep.className = "star";
+        sep.textContent = "Второе предложение к этому номеру (то же слово):";
+        sep.style.margin = "6px 0 2px 24px";
+        itemDiv.appendChild(sep);
+        buildField(itemDiv, item, "second");
+      }
+      sec.appendChild(itemDiv);
+    });
+    app.appendChild(sec);
+  });
+
+  document.getElementById("checkAll").addEventListener("click", checkAll);
+  document.getElementById("resetAll").addEventListener("click", resetAll);
+  updateScore();
+}
+
+render();
+</script>
+</body>
+</html>
